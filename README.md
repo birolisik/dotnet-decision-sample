@@ -87,3 +87,7 @@ dotnet run karar-azure.cs
 ## Kaynak
 
 - .NET Blog, "Introducing IDecisionClient (experimental)", 15 Aralık 2026: https://devblogs.microsoft.com/dotnet/decisions-dotnet-preview/
+
+## Lisans
+
+MIT. Ayrıntı: [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
 # dotnet-karar-ornegi
 
-Türkçe destek taleplerini deneysel `IDecisionClient` (Microsoft.Extensions.AI 11.1.0) ile sınıflandıran, herkese açık olacak küçük örnek repo.
+Türkçe destek taleplerini deneysel `IDecisionClient` (Microsoft.Extensions.AI 11.1.0) ile sınıflandıran, herkese açık küçük örnek repo.
 
 ## Dosyalar
 
@@ -19,4 +19,4 @@ Türkçe destek taleplerini deneysel `IDecisionClient` (Microsoft.Extensions.AI 
 - Deneme istemcisinin gerçek model olmadığı kodda, çıktıda ve README'de açıkça yazmaya devam etmeli.
 - README'deki örnek çıktı, `karar.cs` değişirse gerçek çalıştırmadan yeniden kopyalanır.
 - Commit mesajlarına ve hiçbir çıktıya AI imzası ya da Co-Authored-By satırı eklenmez.
-- Lisans henüz seçilmedi; Birol'a sormadan lisans dosyası ya da bölümü ekleme.
+- Lisans MIT (Birol, 2026-12-16).
