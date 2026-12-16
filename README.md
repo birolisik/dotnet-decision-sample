@@ -1,93 +1,101 @@
+English | [Türkçe](README.tr.md)
+
 # dotnet-karar-ornegi
 
-Türkçe müşteri destek taleplerini `Microsoft.Extensions.AI` 11.1.0 ile gelen deneysel `IDecisionClient` arayüzüyle sınıflandıran küçük bir örnek. Her talep için kategori olasılıkları, iade olasılığı ve beklenen aciliyet alınır; sonra basit bir eşik kuralıyla talebin otomatik bir ekibe mi yoksa bir insana mı gideceğine karar verilir.
+A small sample that classifies Turkish customer support tickets with the experimental `IDecisionClient` interface that ships with `Microsoft.Extensions.AI` 11.1.0. For each ticket it gets category probabilities, a refund probability and an expected urgency; then a simple threshold rule decides whether the ticket goes straight to a team or to a human.
 
-## Önemli: deneme istemcisi gerçek model değil
+The ticket texts and the matching keywords are intentionally in Turkish. The program prints a short English gloss under each ticket.
 
-`karar.cs` hiçbir yapay zekâ modeline bağlanmaz. İçindeki `DenemeKararIstemcisi`, talep metnindeki anahtar kelimelere bakarak (ör. "şifre", "giriş" → Hesap; "fatura", "ücret", "iade" → Fatura; "hata", "çöküyor" → Teknik) sabit kurallarla olasılık üretir. Amaç, API'nin şeklini ve eşik mantığını model kurmadan, hesap açmadan göstermek. Sonuçlar gerçek bir modelin vereceği sonuçlarla aynı olmaz.
+## Important: the fake client is not a real model
 
-## Çalıştırma
+`decision.cs` does not connect to any AI model. Its `FakeDecisionClient` looks at keywords in the ticket text (e.g. "şifre" (password), "giriş" (sign-in) → Account; "fatura" (bill), "ücret" (charge), "iade" (refund) → Billing; "hata" (error), "çöküyor" (crashes) → Technical) and produces probabilities with fixed rules. The goal is to show the shape of the API and the threshold logic without setting up a model or creating an account. The results will not match what a real model would return.
 
-Gerekenler: .NET 10 SDK.
+## Running
 
-```
-dotnet run karar.cs
-```
-
-İlk çalıştırmada `Microsoft.Extensions.AI` 11.1.0 paketi ve bağımlılıkları NuGet'ten indirilir. Proje dosyası yoktur; .NET 10'un dosya tabanlı uygulama özelliği (`#:package`, `#:property`) kullanılır.
-
-## Örnek çıktı
+Requirements: .NET 10 SDK.
 
 ```
-UYARI: Bu sonuçlar gerçek bir yapay zekâ modelinden gelmiyor.
-Kullanılan istemci: deneme / anahtar-kelime-v1 (anahtar kelimeye bakan sahte istemci)
-Eşikler: kategori < %80 ya da iade ≥ %50 ise insana gönder.
+dotnet run decision.cs
+```
+
+On the first run, the `Microsoft.Extensions.AI` 11.1.0 package and its dependencies are downloaded from NuGet. There is no project file; the sample uses the .NET 10 file-based app feature (`#:package`, `#:property`).
+
+## Sample output
+
+```
+WARNING: These results do not come from a real AI model.
+Client: fake / keyword-v1 (fake client that only looks at keywords)
+Thresholds: send to a human if category < 80% or refund ≥ 50%.
 
 [T-1001] Şifremi unuttum, giriş yapamıyorum. Doğrulama kodu da gelmiyor.
-  Kategori dağılımı : Hesap %98  Fatura %1  Teknik %1
-  Seçilen kategori  : Hesap (%98)
-  İade olasılığı    : %5
-  Beklenen aciliyet : 0,50 / 2 (düşük)
-  KARAR             : OTOMATİK: Hesap ekibine
+  (EN: I forgot my password, can't sign in. The verification code doesn't arrive either.)
+  Category distribution : Account 98%  Billing 1%  Technical 1%
+  Chosen category       : Account (98%)
+  Refund probability    : 5%
+  Expected urgency      : 0.50 / 2 (low)
+  DECISION              : AUTO -> Account team
 
 [T-1002] Bu ayki faturamda iki kez ücret kesilmiş. Fazla çekilen tutarın iadesini istiyorum.
-  Kategori dağılımı : Hesap %1  Fatura %99  Teknik %1
-  Seçilen kategori  : Fatura (%99)
-  İade olasılığı    : %90
-  Beklenen aciliyet : 0,50 / 2 (düşük)
-  KARAR             : İNSANA GÖNDER — iade olasılığı yüksek (%90 ≥ %50)
+  (EN: I was charged twice on this month's bill. I want a refund of the overcharged amount.)
+  Category distribution : Account 1%  Billing 99%  Technical 1%
+  Chosen category       : Billing (99%)
+  Refund probability    : 90%
+  Expected urgency      : 0.50 / 2 (low)
+  DECISION              : SEND TO HUMAN — refund probability high (90% ≥ 50%)
 
 [T-1003] Uygulama rapor sayfasında sürekli çöküyor, hata kodu veriyor. Ekibim bloke oldu, acil bakın.
-  Kategori dağılımı : Hesap %2  Fatura %2  Teknik %95
-  Seçilen kategori  : Teknik (%95)
-  İade olasılığı    : %5
-  Beklenen aciliyet : 1,83 / 2 (yüksek)
-  KARAR             : OTOMATİK: Teknik ekibine
+  (EN: The app keeps crashing on the report page and shows an error code. My team is blocked, please look urgently.)
+  Category distribution : Account 2%  Billing 2%  Technical 95%
+  Chosen category       : Technical (95%)
+  Refund probability    : 5%
+  Expected urgency      : 1.83 / 2 (high)
+  DECISION              : AUTO -> Technical team
 
 [T-1004] Dünden beri hesabıma girince ekran donuyor, bir de ücret konusunda sorum var.
-  Kategori dağılımı : Hesap %33  Fatura %33  Teknik %33
-  Seçilen kategori  : Hesap (%33)
-  İade olasılığı    : %30
-  Beklenen aciliyet : 0,50 / 2 (düşük)
-  KARAR             : İNSANA GÖNDER — kategori belirsiz (%33 < %80)
+  (EN: Since yesterday the screen freezes when I open my account, and I also have a question about a charge.)
+  Category distribution : Account 33%  Billing 33%  Technical 33%
+  Chosen category       : Account (33%)
+  Refund probability    : 30%
+  Expected urgency      : 0.50 / 2 (low)
+  DECISION              : SEND TO HUMAN — category uncertain (33% < 80%)
 ```
 
-## Eşik mantığı
+## Threshold logic
 
-Eşikler `karar.cs` dosyasının başında sabit olarak durur:
+The thresholds are constants at the top of `decision.cs`:
 
-- `KategoriEsigi = 0.80`: En olası kategorinin olasılığı %80'in altındaysa model emin değil sayılır, talep insana gider.
-- `IadeEsigi = 0.50`: İade olasılığı %50 ya da üstündeyse, kategori ne kadar net olursa olsun talep insana gider. Para iadesi kararı otomasyona bırakılmaz.
+- `CategoryThreshold = 0.80`: if the probability of the most likely category is below 80%, the model is considered not sure and the ticket goes to a human.
+- `RefundThreshold = 0.50`: if the refund probability is 50% or higher, the ticket goes to a human no matter how clear the category is. Refund decisions are not left to automation.
 
-İki koşul da tutmuyorsa talep doğrudan en olası kategorinin ekibine gider. Beklenen aciliyet (0 = düşük, 1 = orta, 2 = yüksek) bu örnekte yalnız gösterilir, yönlendirmeyi değiştirmez.
+If neither condition holds, the ticket goes directly to the team of the most likely category. Expected urgency (0 = low, 1 = medium, 2 = high) is only displayed in this sample; it does not change the routing.
 
-Karar modelinin asıl faydası burada: tek bir etiket yerine olasılık döndüğü için "ne kadar emin?" sorusunu koda eşik olarak yazabilirsiniz.
+This is where a decision model pays off: because it returns probabilities instead of a single label, you can write "how sure is it?" into your code as a threshold.
 
-## Gerçek modelle: karar-azure.cs
+## With a real model: decision-azure.cs
 
-`karar-azure.cs` aynı tanımı ve talepleri Azure OpenAI üzerindeki bir karar modeliyle çalıştırmak içindir. Kurulum kısmı .NET blogundaki resmî örneğe dayanır.
+`decision-azure.cs` runs the same definition and tickets against a decision model on Azure OpenAI. The setup part is based on the official sample on the .NET Blog.
 
-**Bu dosya test edilmedi.** Azure OpenAI hesabı ve karar modeli dağıtımı ister; bu repo hazırlanırken derlenmedi ve çalıştırılmadı. Ek olarak `Microsoft.Extensions.AI.OpenAI` ve `Azure.Identity` paketlerini kullanır.
+**This file has not been tested.** It requires an Azure OpenAI account and a decision model deployment; it was not compiled or run while this repo was prepared. It also uses the `Microsoft.Extensions.AI.OpenAI` and `Azure.Identity` packages.
 
-Gereken ortam değişkenleri:
+Required environment variables:
 
 - `AZURE_OPENAI_ENDPOINT`
 - `AZURE_OPENAI_DECISION_DEPLOYMENT`
 
-Kimlik doğrulama `DefaultAzureCredential` ile yapılır (ör. önce `az login`).
+Authentication uses `DefaultAzureCredential` (e.g. run `az login` first).
 
 ```
-dotnet run karar-azure.cs
+dotnet run decision-azure.cs
 ```
 
-## API deneysel
+## The API is experimental
 
-`IDecisionClient` ve ilgili tipler deneyseldir (`MEAI001` uyarısı bu yüzden kapatıldı). .NET ekibi API'nin geri bildirimle değişebileceğini söylüyor; bu örnek 11.1.0 sürümüyle yazıldı, sonraki sürümlerde derlenmeyebilir.
+`IDecisionClient` and the related types are experimental (that is why the `MEAI001` warning is suppressed). The .NET team says the API may change based on feedback; this sample was written against version 11.1.0 and may not compile with later versions.
 
-## Kaynak
+## Source
 
-- .NET Blog, "Introducing IDecisionClient (experimental)", 15 Aralık 2026: https://devblogs.microsoft.com/dotnet/decisions-dotnet-preview/
+- .NET Blog, "Introducing IDecisionClient (experimental)", December 15, 2026: https://devblogs.microsoft.com/dotnet/decisions-dotnet-preview/
 
-## Lisans
+## License
 
-MIT. Ayrıntı: [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
