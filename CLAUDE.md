@@ -1,4 +1,4 @@
-# dotnet-karar-ornegi
+# dotnet-decision-sample
 
 Small public sample repo that classifies Turkish support tickets with the experimental `IDecisionClient` (Microsoft.Extensions.AI 11.1.0).
 

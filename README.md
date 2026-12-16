@@ -1,6 +1,6 @@
 English | [Türkçe](README.tr.md)
 
-# dotnet-karar-ornegi
+# dotnet-decision-sample
 
 A small sample that classifies Turkish customer support tickets with the experimental `IDecisionClient` interface that ships with `Microsoft.Extensions.AI` 11.1.0. For each ticket it gets category probabilities, a refund probability and an expected urgency; then a simple threshold rule decides whether the ticket goes straight to a team or to a human.
 

@@ -1,6 +1,6 @@
 [English](README.md) | Türkçe
 
-# dotnet-karar-ornegi
+# dotnet-decision-sample
 
 Türkçe müşteri destek taleplerini `Microsoft.Extensions.AI` 11.1.0 ile gelen deneysel `IDecisionClient` arayüzüyle sınıflandıran küçük bir örnek. Her talep için kategori olasılıkları, iade olasılığı ve beklenen aciliyet alınır; sonra basit bir eşik kuralıyla talebin otomatik bir ekibe mi yoksa bir insana mı gideceğine karar verilir.
 
